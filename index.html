@@ -14,6 +14,59 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>PepTrack</title>
+    <script>
+      // Recuperação de emergência: limpa service worker + caches e recarrega.
+      // Resolve a "tela branca" do PWA instalado no iOS após atualizações.
+      window.__peptrackHardReset = function () {
+        var done = function () {
+          var u = new URL(window.location.href)
+          u.searchParams.set('_r', String(Date.now()))
+          window.location.replace(u.toString())
+        }
+        try {
+          var jobs = []
+          if ('serviceWorker' in navigator) {
+            jobs.push(
+              navigator.serviceWorker
+                .getRegistrations()
+                .then(function (rs) {
+                  return Promise.all(rs.map(function (r) { return r.unregister() }))
+                })
+                .catch(function () {})
+            )
+          }
+          if (window.caches && caches.keys) {
+            jobs.push(
+              caches
+                .keys()
+                .then(function (ks) {
+                  return Promise.all(ks.map(function (k) { return caches.delete(k) }))
+                })
+                .catch(function () {})
+            )
+          }
+          Promise.all(jobs).then(done, done)
+          setTimeout(done, 2500)
+        } catch (e) {
+          done()
+        }
+      }
+
+      // Watchdog: se o app não montar em ~9s, mostra uma tela de recuperação
+      // em vez de uma tela branca (qualquer causa: erro, travamento, cache).
+      window.setTimeout(function () {
+        var root = document.getElementById('root')
+        if (window.__peptrackMounted || (root && root.childElementCount > 0)) return
+        document.body.innerHTML =
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#05080F;color:#E8EEF6;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">' +
+          '<div style="max-width:340px;text-align:center">' +
+          '<div style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;color:#22D3EE;text-transform:uppercase;margin-bottom:12px">SYS.RECOVERY</div>' +
+          '<div style="font-size:18px;font-weight:600;margin-bottom:8px">Não foi possível carregar</div>' +
+          '<p style="font-size:14px;color:#8A97A8;line-height:1.5;margin:0 0 20px">Isso costuma ser um cache antigo depois de uma atualização. Toque abaixo para limpar e recarregar — seus dados na nuvem não são afetados.</p>' +
+          '<button onclick="window.__peptrackHardReset()" style="width:100%;padding:14px;border-radius:12px;border:none;background:#22D3EE;color:#05080F;font-weight:600;font-size:15px">Limpar cache e recarregar</button>' +
+          '</div></div>'
+      }, 9000)
+    </script>
   </head>
   <body>
     <div id="root"></div>

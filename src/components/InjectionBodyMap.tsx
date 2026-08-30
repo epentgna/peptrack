@@ -42,20 +42,22 @@ const BACK_ZONES: Zone[] = [
   { site: 'Glúteo E', kind: 'rect', x: 101, y: 150, w: 19, h: 24, cx: 110, cy: 162 }
 ]
 
-const SILHOUETTE = (
-  <g fill="url(#bodyfill)" stroke="#26364f" strokeWidth={1}>
-    <circle cx="100" cy="30" r="17" />
-    <rect x="94" y="44" width="12" height="12" rx="4" />
-    <path d="M70 60 Q100 52 130 60 L126 150 Q100 158 74 150 Z" />
-    <circle cx="72" cy="66" r="14" />
-    <circle cx="128" cy="66" r="14" />
-    <rect x="52" y="66" width="15" height="82" rx="7" />
-    <rect x="133" y="66" width="15" height="82" rx="7" />
-    <path d="M74 146 L126 146 L124 178 L76 178 Z" />
-    <rect x="76" y="172" width="21" height="104" rx="10" />
-    <rect x="103" y="172" width="21" height="104" rx="10" />
-  </g>
-)
+function silhouette(gid: string) {
+  return (
+    <g fill={`url(#${gid})`} stroke="#26364f" strokeWidth={1}>
+      <circle cx="100" cy="30" r="17" />
+      <rect x="94" y="44" width="12" height="12" rx="4" />
+      <path d="M70 60 Q100 52 130 60 L126 150 Q100 158 74 150 Z" />
+      <circle cx="72" cy="66" r="14" />
+      <circle cx="128" cy="66" r="14" />
+      <rect x="52" y="66" width="15" height="82" rx="7" />
+      <rect x="133" y="66" width="15" height="82" rx="7" />
+      <path d="M74 146 L126 146 L124 178 L76 178 Z" />
+      <rect x="76" y="172" width="21" height="104" rx="10" />
+      <rect x="103" y="172" width="21" height="104" rx="10" />
+    </g>
+  )
+}
 
 export function InjectionBodyMap({
   selected,
@@ -163,16 +165,17 @@ function Figure({
     dash: string | undefined
   }
 }) {
+  const gid = `bodyfill-${label}`
   return (
     <div>
       <svg viewBox="0 0 200 290" className="w-full h-auto max-h-[230px]">
         <defs>
-          <linearGradient id="bodyfill" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#16223a" />
             <stop offset="100%" stopColor="#0e1626" />
           </linearGradient>
         </defs>
-        {SILHOUETTE}
+        {silhouette(gid)}
         {zones.map((z) => {
           const s = zoneStyle(z.site)
           const count = stats.get(z.site)?.count7d ?? 0
